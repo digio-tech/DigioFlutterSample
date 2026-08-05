@@ -32,6 +32,7 @@ dependencies:
     sdk: flutter
 
   webview_flutter: ^4.2.2
+
   image_picker: ^1.0.4
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -39,7 +40,14 @@ dependencies:
 #  kyc_workflow: 2.0.14-rc.1
   kyc_workflow:  ^2.0.21
   permission_handler: ^11.3.1
+  url_launcher: ^6.3.1
 #  esign_plugin: ^1.0.15
+
+# url_launcher_android >= 6.3.28 pulls androidx.core 1.17 / androidx.browser 1.9
+# which require AGP 8.9.1+. This project uses AGP 8.7.1, so pin to the last
+# 6.3.x that stays on androidx.core 1.10 / androidx.browser 1.5.
+dependency_overrides:
+  url_launcher_android: 6.3.3
 
 dev_dependencies:
   flutter_test:

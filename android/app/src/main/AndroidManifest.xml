@@ -18,7 +18,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+<!--    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>-->
 
 <!--
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
@@ -68,6 +68,20 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- UPI: needed on Android 11+ (API 30) so canLaunchUrl / launchUrl can resolve UPI intents.
+             Android shows the app chooser with every installed UPI handler — no per-app schemes needed. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data
+                android:host="mandate"
+                android:scheme="upi" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data
+                android:host="pay"
+                android:scheme="upi" />
         </intent>
     </queries>
 </manifest>

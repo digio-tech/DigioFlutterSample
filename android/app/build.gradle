@@ -49,7 +49,7 @@ android {
                 exclude "lib/**/libVkLayer*.so"
             }
             signingConfig = signingConfigs.debug
-            minifyEnabled = true
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -74,7 +74,20 @@ flutter {
 //
 //    exclude group: "com.github.digio-tech", module: "sdk_ml_camera"
 //}
-
+//configurations.all {
+//    exclude group: "com.github.digio-tech", module: "sdk_offlinekyc"
+//    exclude group: "com.github.digio-tech", module: "cvl_esign"
+//    exclude group: "com.scottyab", module: "rootbeer-lib"
+//    exclude group: "com.afollestad.material-dialogs", module: "core"
+//    exclude group: "org.simpleframework", module: "simple-xml"
+//    exclude group: "com.github.digio-tech", module: "cvl_rdservice"
+//    exclude group: "com.github.digio-tech", module: "esign_biometrics"
+//    exclude group: "com.github.digio-tech", module: "sdk_native_camera"
+//    exclude group: "com.github.digio-tech", module: "sdk_upi"
+//    exclude group: "com.emudhra", module: "esign"
+//    exclude group: "org.bouncycastle", module: "bcprov-jdk16"
+//    exclude group: "com.fasterxml.jackson.dataformat", module: "jackson-dataformat-xml"
+//}
 dependencies {
 //    implementation fileTree(dir: "libs", include: ["*.aar"])
 

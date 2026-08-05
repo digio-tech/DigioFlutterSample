@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class TestWebViewPage extends StatefulWidget {
@@ -48,9 +49,19 @@ class _TestWebViewPageState extends State<TestWebViewPage> {
       ..setBackgroundColor(Colors.white)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onNavigationRequest: (NavigationRequest request) {
-            if (request.url.contains(YOUR_REDIRECTION_URL)) {
-              parseResult(Uri.parse(request.url));
+          onNavigationRequest: (NavigationRequest request) async {
+            final uri = Uri.parse(request.url);
+            // Match the redirect target by host, not substring — the initial
+            // URL carries redirect_url=... as a query param and would otherwise
+            // trigger a false match (iOS fires this on the first load).
+            if (uri.host == YOUR_REDIRECTION_URL) {
+              parseResult(uri);
+              return NavigationDecision.prevent;
+            }
+            if (uri.scheme != 'http' &&
+                uri.scheme != 'https' &&
+                uri.scheme != 'about') {
+              await _launchExternalApp(request.url);
               return NavigationDecision.prevent;
             }
             return NavigationDecision.navigate;
@@ -92,6 +103,45 @@ class _TestWebViewPageState extends State<TestWebViewPage> {
     }
 
     return url.toString();
+  }
+
+  Future<void> _launchExternalApp(String url) async {
+    try {
+      Uri uri = Uri.parse(url);
+
+      // Android Chromium-style intent:// URLs: intent://<host><path>#Intent;scheme=<s>;...;S.browser_fallback_url=<u>;end
+      if (uri.scheme == 'intent') {
+        final schemeMatch = RegExp(r'scheme=([^;]+)').firstMatch(url);
+        final fallbackMatch =
+        RegExp(r'S\.browser_fallback_url=([^;]+)').firstMatch(url);
+        final hashIndex = url.indexOf('#');
+        final hostAndPath = hashIndex > 0
+            ? url.substring('intent://'.length, hashIndex)
+            : url.substring('intent://'.length);
+
+        if (schemeMatch != null) {
+          uri = Uri.parse('${schemeMatch.group(1)}://$hostAndPath');
+        } else if (fallbackMatch != null) {
+          uri = Uri.parse(Uri.decodeComponent(fallbackMatch.group(1)!));
+        }
+      }
+
+      final launched =
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('No app installed to handle ${uri.scheme}://')),
+        );
+      }
+    } catch (e) {
+      debugPrint('UPI launch failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open UPI app')),
+        );
+      }
+    }
   }
 
   void parseResult(Uri uri) {

@@ -4,6 +4,11 @@ import 'package:kyc_workflow/digio_config.dart';
 import 'package:kyc_workflow/environment.dart';
 import 'package:kyc_workflow/gateway_event.dart';
 import 'package:kyc_workflow/kyc_workflow.dart';
+import 'package:kyc_workflow/stateless/selfie_config.dart';
+import 'package:kyc_workflow/stateless/stateless_config.dart';
+import 'package:kyc_workflow/stateless/stateless_event.dart';
+import 'package:kyc_workflow/stateless/stateless_feature.dart';
+import 'package:kyc_workflow/stateless/stateless_response.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:kyc_workflow/service_mode.dart';
 import 'dart:collection';
@@ -42,6 +47,8 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
   String _workflowResult = '';
+  String _statelessResult = '';
+  String _statelessEvent = '';
 
   @override
   void initState() {
@@ -78,31 +85,17 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text(widget.title),
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
               'Click on + button to start',
             ),
-            Text(
-              '$_workflowResult',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text('KYC result: $_workflowResult'),
+            const SizedBox(height: 20),
+            Text('Stateless result: $_statelessResult'),
+            const SizedBox(height: 6),
+            Text('Stateless event: $_statelessEvent'),
           ],
         ),
       ),
@@ -123,6 +116,14 @@ class _MyHomePageState extends State<MyHomePage> {
             tooltip: 'Open TestWebView',
             child: const Icon(Icons.web),
           ),
+          const SizedBox(height: 16),
+          FloatingActionButton(
+            heroTag: 'stateless',
+            onPressed: startStatelessFlow,
+            tooltip: 'Start Stateless Flow',
+            backgroundColor: Colors.deepPurple,
+            child: const Icon(Icons.bolt),
+          ),
         ],
       ),
     );
@@ -136,8 +137,8 @@ class _MyHomePageState extends State<MyHomePage> {
       var digioConfig = DigioConfig();
       digioConfig.theme.primaryColor = "#32a83a";
       digioConfig.logo = "";
-      digioConfig.environment = Environment.SANDBOX;
-      digioConfig.serviceMode = ServiceMode.FP;
+      digioConfig.environment = Environment.PRODUCTION;
+      digioConfig.serviceMode = ServiceMode.OTP;
 
       final _kycWorkflowPlugin = KycWorkflow(digioConfig);
       _kycWorkflowPlugin.setGatewayEventListener((GatewayEvent? gatewayEvent) {
@@ -148,9 +149,9 @@ class _MyHomePageState extends State<MyHomePage> {
       additionalData["dg_disable_upi_collect_flow"] = "false"; // optional for mandate
 
       workflowResult = await _kycWorkflowPlugin.start(
-          "DID2606051800XXX2ZB",
-          "aka@digio.in",
-          "GWT260417XXXXLCSQVNSUTS",
+          "KID2607XXXX8MMHKLSP2HLQPJY",
+          "akash.kumar@digio.in",
+          "GWT2607301XXXXXCACK7YMGV96XMS",
           additionalData
       );
       print('workflowResult : ' + workflowResult.toString());
@@ -173,9 +174,9 @@ class _MyHomePageState extends State<MyHomePage> {
       context,
       MaterialPageRoute(
         builder: (context) => const TestWebViewPage(
-          docId: "ENA250XXXXX59Q8FO3N6BXN9NAUP",
-          identifier: "abc@digio.in",
-          token: "GWT2508041XXXX6RQOOS",
+          docId: "ENA260XXXXXUC2VUP",
+          identifier: "akash.kumar@digio.in",
+          token: "GWT26080XXXXXE2HCOHS",
           environment: "PRODUCTION",
         ),
       ),
@@ -215,5 +216,56 @@ class _MyHomePageState extends State<MyHomePage> {
     if (statuses[Permission.location]?.isDenied ?? false) {
       print("Location permission denied.");
     }
+  }
+
+  Future<void> startStatelessFlow() async {
+    setState(() {
+      _statelessResult = 'Running…';
+      _statelessEvent = '';
+    });
+
+    String resultText;
+    try {
+      // DigioConfig is required by the KycWorkflow constructor but is not used
+      // by the stateless flow — only the per-flow StatelessConfig matters.
+      final workflow = KycWorkflow(DigioConfig());
+
+      workflow.setStatelessEventListener((StatelessEvent event) {
+        print('stateless event ${event.screen}/${event.action}');
+        if (!mounted) return;
+        setState(() {
+          _statelessEvent = '${event.screen ?? '-'} / ${event.action ?? '-'}';
+        });
+      });
+
+      final config = StatelessConfig(
+          environment: Environment.PRODUCTION,
+          clientId: '', // your client id
+          token: '', // JWT token
+          features: [
+            StatelessFeature.SELFIE
+          ],
+          selfieConfig: SelfieConfig(
+            autoCapture: false,
+            showInstruction: false,
+            hasGeotagging: true,
+            logoUrl: 'https://www.digio.in/images/digio_blue.png',
+          )
+      );
+
+      final StatelessResponse response = await workflow.startStateless(config);
+      resultText = '${response}';
+      // '${response.status} | ${response.results.length} task(s) | error: ${response.error ?? '-'}';
+      print('stateless response: $response');
+    } on PlatformException catch (e) {
+      resultText = 'PlatformException ${e.code}: ${e.message}';
+    } catch (e) {
+      resultText = 'Error: $e';
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _statelessResult = resultText;
+    });
   }
 }
