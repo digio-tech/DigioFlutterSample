@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -106,41 +107,107 @@ class _TestWebViewPageState extends State<TestWebViewPage> {
   }
 
   Future<void> _launchExternalApp(String url) async {
+    debugPrint('UPI intercept: $url');
+
+    Uri uri = Uri.parse(url);
+    String? androidPackage;
+
+    // Android Chromium-style intent:// URLs: intent://<host><path>#Intent;scheme=<s>;package=<p>;...;S.browser_fallback_url=<u>;end
+    if (uri.scheme == 'intent') {
+      final schemeMatch = RegExp(r'scheme=([^;]+)').firstMatch(url);
+      final packageMatch = RegExp(r'package=([^;]+)').firstMatch(url);
+      final fallbackMatch =
+      RegExp(r'S\.browser_fallback_url=([^;]+)').firstMatch(url);
+      final hashIndex = url.indexOf('#');
+      final hostAndPath = hashIndex > 0
+          ? url.substring('intent://'.length, hashIndex)
+          : url.substring('intent://'.length);
+
+      if (schemeMatch != null) {
+        uri = Uri.parse('${schemeMatch.group(1)}://$hostAndPath');
+      } else if (fallbackMatch != null) {
+        uri = Uri.parse(Uri.decodeComponent(fallbackMatch.group(1)!));
+      }
+      androidPackage = packageMatch?.group(1);
+      debugPrint(
+          'UPI intent unwrap → scheme=${uri.scheme}, package=$androidPackage, target=$uri');
+    }
+
+    // Try to launch directly. canLaunchUrl is intentionally NOT used as a gate
+    // because on Android it can return false even when the app is installed
+    // (host/scheme not exactly matched by <queries>), causing silent no-ops.
+    bool launched = false;
     try {
-      Uri uri = Uri.parse(url);
-
-      // Android Chromium-style intent:// URLs: intent://<host><path>#Intent;scheme=<s>;...;S.browser_fallback_url=<u>;end
-      if (uri.scheme == 'intent') {
-        final schemeMatch = RegExp(r'scheme=([^;]+)').firstMatch(url);
-        final fallbackMatch =
-        RegExp(r'S\.browser_fallback_url=([^;]+)').firstMatch(url);
-        final hashIndex = url.indexOf('#');
-        final hostAndPath = hashIndex > 0
-            ? url.substring('intent://'.length, hashIndex)
-            : url.substring('intent://'.length);
-
-        if (schemeMatch != null) {
-          uri = Uri.parse('${schemeMatch.group(1)}://$hostAndPath');
-        } else if (fallbackMatch != null) {
-          uri = Uri.parse(Uri.decodeComponent(fallbackMatch.group(1)!));
-        }
-      }
-
-      final launched =
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('No app installed to handle ${uri.scheme}://')),
-        );
-      }
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
-      debugPrint('UPI launch failed: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to open UPI app')),
+      debugPrint('UPI launch failed for ${uri.scheme}://: $e');
+    }
+    if (launched) return;
+
+    if (Platform.isIOS) {
+      await _promptInstallStore(
+        displayName: uri.scheme,
+        storeUri: Uri.parse('https://apps.apple.com/search?term=${uri.scheme}'),
+      );
+    } else if (Platform.isAndroid) {
+      // If we know the package, use it — both for the dialog copy and for a
+      // direct Play Store deep-link (market://details?id= opens the Play Store
+      // app itself; https:// fallback works for devices without it).
+      if (androidPackage != null && androidPackage.isNotEmpty) {
+        await _promptInstallStore(
+          displayName: androidPackage,
+          storeUri: Uri.parse('market://details?id=$androidPackage'),
+          httpsFallback: Uri.parse(
+              'https://play.google.com/store/apps/details?id=$androidPackage'),
+        );
+      } else {
+        final query = uri.scheme == 'intent' || uri.scheme.isEmpty
+            ? 'upi'
+            : uri.scheme;
+        await _promptInstallStore(
+          displayName: query,
+          storeUri: Uri.parse(
+              'https://play.google.com/store/search?q=$query&c=apps'),
         );
       }
+    }
+  }
+
+  Future<void> _promptInstallStore({
+    required String displayName,
+    required Uri storeUri,
+    Uri? httpsFallback,
+  }) async {
+    if (!mounted) return;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('UPI app not installed'),
+        content: Text(
+            'The selected UPI app ($displayName) is not installed on this device. Would you like to install it?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Install'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true) return;
+
+    try {
+      final ok =
+      await launchUrl(storeUri, mode: LaunchMode.externalApplication);
+      if (ok) return;
+    } catch (e) {
+      debugPrint('Store launch failed for $storeUri: $e');
+    }
+    if (httpsFallback != null) {
+      await launchUrl(httpsFallback, mode: LaunchMode.externalApplication);
     }
   }
 
