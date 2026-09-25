@@ -6,7 +6,7 @@
 -keepattributes JavascriptInterface
 -keepattributes *Annotation*
 -keepattributes Signature
--optimizations !method/inlining/*
+#-optimizations !method/inlining/*
 -keeppackagenames
 -keepnames class androidx.navigation.fragment.NavHostFragment
 -keep class * extends androidx.fragment.app.Fragment{}

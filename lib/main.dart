@@ -137,7 +137,7 @@ class _MyHomePageState extends State<MyHomePage> {
       var digioConfig = DigioConfig();
       digioConfig.theme.primaryColor = "#32a83a";
       digioConfig.logo = "";
-      digioConfig.environment = Environment.PRODUCTION;
+      digioConfig.environment = Environment.SANDBOX;
       digioConfig.serviceMode = ServiceMode.OTP;
 
       final _kycWorkflowPlugin = KycWorkflow(digioConfig);
@@ -149,9 +149,9 @@ class _MyHomePageState extends State<MyHomePage> {
       additionalData["dg_disable_upi_collect_flow"] = "false"; // optional for mandate
 
       workflowResult = await _kycWorkflowPlugin.start(
-          "KID2607XXXX8MMHKLSP2HLQPJY",
+          "KID2609251456K28G3G3YTSF9QB",
           "akash.kumar@digio.in",
-          "GWT2607301XXXXXCACK7YMGV96XMS",
+          "GWT2609255U7LLL8DBSZ6XGS",
           additionalData
       );
       print('workflowResult : ' + workflowResult.toString());
@@ -239,7 +239,7 @@ class _MyHomePageState extends State<MyHomePage> {
       });
 
       final config = StatelessConfig(
-          environment: Environment.PRODUCTION,
+          environment: Environment.SANDBOX,
           clientId: '', // your client id
           token: '', // JWT token
           features: [

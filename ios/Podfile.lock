@@ -1,38 +1,23 @@
 PODS:
-  - DigioCaptureKit (2.0.4):
-    - DigioCaptureKit/Core (= 2.0.4)
-  - DigioCaptureKit/Core (2.0.4):
-    - GTMSessionFetcher
-    - PromisesObjC (~> 2.4)
   - DigioEsignSDK (1.0.11)
   - DigiokycSDK (2.0.5)
   - Flutter (1.0.0)
-  - GTMSessionFetcher (5.3.0):
-    - GTMSessionFetcher/Full (= 5.3.0)
-  - GTMSessionFetcher/Core (5.3.0)
-  - GTMSessionFetcher/Full (5.3.0):
-    - GTMSessionFetcher/Core
   - kyc_workflow (2.0.28):
     - DigioEsignSDK
     - DigiokycSDK
     - Flutter
   - permission_handler_apple (9.3.0):
     - Flutter
-  - PromisesObjC (2.4.1)
 
 DEPENDENCIES:
-  - DigioCaptureKit
   - Flutter (from `Flutter`)
   - kyc_workflow (from `.symlinks/plugins/kyc_workflow/ios`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
 
 SPEC REPOS:
   trunk:
-    - DigioCaptureKit
     - DigioEsignSDK
     - DigiokycSDK
-    - GTMSessionFetcher
-    - PromisesObjC
 
 EXTERNAL SOURCES:
   Flutter:
@@ -43,15 +28,12 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
 
 SPEC CHECKSUMS:
-  DigioCaptureKit: 95f0275fbb8bcf9a6faada508858d028e4c6bcd1
   DigioEsignSDK: 6dd659b244c9217d9e95f4923f3f1b87fd09394b
   DigiokycSDK: b5d6e5a3cc77e8978ba7629d5efa9da410928964
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  GTMSessionFetcher: 127211aeec0b1e904fc49f4f6f895dcc535b0ecf
   kyc_workflow: b16365204f7e643a1e2ad2a2991e413d08784f6a
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
-  PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
 
-PODFILE CHECKSUM: 85de0fa7aaa1622024aa0d11c949c6551919a80a
+PODFILE CHECKSUM: b1d268b2266bbf536067690d3b197674886c3a84
 
 COCOAPODS: 1.16.2
