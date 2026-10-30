@@ -106,3 +106,12 @@
 -keep class * implements javax.xml.stream.XMLEventFactory
 
 -keepattributes Signature, *Annotation*, EnclosingMethod, InnerClasses
+
+
+# ViewBinding
+-keep class androidx.viewbinding.** { *; }
+
+# Warning suppressions
+-dontwarn kotlin.jvm.internal.SourceDebugExtension
+-dontwarn java.lang.invoke.StringConcatFactory
+-dontwarn com.google.mlkit.vision.barcode.**
