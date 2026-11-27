@@ -1,39 +1,62 @@
 PODS:
-  - DigioEsignSDK (1.0.11)
-  - DigiokycSDK (2.0.5)
+  - DigioCaptureKit (2.0.8)
+  - DigioEsignSDK (1.0.12)
+  - DigiokycSDK (2.0.9)
   - Flutter (1.0.0)
-  - kyc_workflow (2.0.28):
+  - image_picker_ios (0.0.1):
+    - Flutter
+  - kyc_workflow (2.0.31):
     - DigioEsignSDK
     - DigiokycSDK
     - Flutter
   - permission_handler_apple (9.3.0):
     - Flutter
+  - url_launcher_ios (0.0.1):
+    - Flutter
+  - webview_flutter_wkwebview (0.0.1):
+    - Flutter
+    - FlutterMacOS
 
 DEPENDENCIES:
+  - DigioCaptureKit
   - Flutter (from `Flutter`)
+  - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - kyc_workflow (from `.symlinks/plugins/kyc_workflow/ios`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
+  - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
+  - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
 SPEC REPOS:
   trunk:
+    - DigioCaptureKit
     - DigioEsignSDK
     - DigiokycSDK
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
+  image_picker_ios:
+    :path: ".symlinks/plugins/image_picker_ios/ios"
   kyc_workflow:
     :path: ".symlinks/plugins/kyc_workflow/ios"
   permission_handler_apple:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
+  url_launcher_ios:
+    :path: ".symlinks/plugins/url_launcher_ios/ios"
+  webview_flutter_wkwebview:
+    :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
-  DigioEsignSDK: 6dd659b244c9217d9e95f4923f3f1b87fd09394b
-  DigiokycSDK: b5d6e5a3cc77e8978ba7629d5efa9da410928964
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  kyc_workflow: b16365204f7e643a1e2ad2a2991e413d08784f6a
+  DigioCaptureKit: 72927fa097b729476e73aa7436975317746270dd
+  DigioEsignSDK: 861fdc1cded950f513fccea4cb886e6e6db6e0b1
+  DigiokycSDK: f6b14655a7c14ab08449dad4bd744a9ffff0ad00
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  image_picker_ios: c560581cceedb403a6ff17f2f816d7fea1421fc1
+  kyc_workflow: 8fae3702b8ffaee631a13f9864482906365a1bf9
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
+  url_launcher_ios: bb13df5870e8c4234ca12609d04010a21be43dfa
+  webview_flutter_wkwebview: a4af96a051138e28e29f60101d094683b9f82188
 
-PODFILE CHECKSUM: b1d268b2266bbf536067690d3b197674886c3a84
+PODFILE CHECKSUM: 2e4ee3308e9b7bee2905e36969cb13dc863f9435
 
 COCOAPODS: 1.16.2
