@@ -5,7 +5,7 @@ PODS:
   - Flutter (1.0.0)
   - image_picker_ios (0.0.1):
     - Flutter
-  - kyc_workflow (2.0.31):
+  - kyc_workflow (2.0.33):
     - DigioEsignSDK
     - DigiokycSDK
     - Flutter
@@ -52,10 +52,10 @@ SPEC CHECKSUMS:
   DigiokycSDK: f6b14655a7c14ab08449dad4bd744a9ffff0ad00
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   image_picker_ios: c560581cceedb403a6ff17f2f816d7fea1421fc1
-  kyc_workflow: 8fae3702b8ffaee631a13f9864482906365a1bf9
+  kyc_workflow: 438bb48fbd6fa8df09085ed819c512db667bc106
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
   url_launcher_ios: bb13df5870e8c4234ca12609d04010a21be43dfa
-  webview_flutter_wkwebview: a4af96a051138e28e29f60101d094683b9f82188
+  webview_flutter_wkwebview: 29eb20d43355b48fe7d07113835b9128f84e3af4
 
 PODFILE CHECKSUM: 2e4ee3308e9b7bee2905e36969cb13dc863f9435
 

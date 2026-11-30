@@ -137,8 +137,8 @@ class _MyHomePageState extends State<MyHomePage> {
       var digioConfig = DigioConfig();
       digioConfig.theme.primaryColor = "#32a83a";
       digioConfig.logo = "";
-      digioConfig.environment = Environment.PRODUCTION;
-      digioConfig.serviceMode = ServiceMode.FACE;
+      digioConfig.environment = Environment.SANDBOX;
+      digioConfig.serviceMode = ServiceMode.OTP;
 
       final _kycWorkflowPlugin = KycWorkflow(digioConfig);
       _kycWorkflowPlugin.setGatewayEventListener((GatewayEvent? gatewayEvent) {
@@ -149,9 +149,9 @@ class _MyHomePageState extends State<MyHomePage> {
       additionalData["dg_disable_upi_collect_flow"] = "false"; // optional for mandate
 
       workflowResult = await _kycWorkflowPlugin.start(
-          "KID26XXXXXG3YTSF9QB",
+          "DID2XXXX989YDVLZDS",
           "ak@digio.in",
-          "GWT260XXXXDBSZ6XGS",
+          "GWTXXXXXRS3EW6DGJ2S",
           additionalData
       );
       print('workflowResult : ' + workflowResult.toString());
